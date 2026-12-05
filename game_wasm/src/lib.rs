@@ -40,6 +40,7 @@ pub struct GameEngine {
     player_vel: Vec2,
     trainer_pos: Vec2,
     trainer_dir: Vec2,
+    magnet_pos: Vec2,
     patrol_to_p2: bool,
     spotted: bool,
     spotted_count: i32,
@@ -56,6 +57,7 @@ impl GameEngine {
             player_vel: Vec2::new(0.0, 0.0),
             trainer_pos: Vec2::new(192.0, 96.0),
             trainer_dir: Vec2::new(-1.0, 0.0),
+            magnet_pos: Vec2::new(112.0, 104.0),
             patrol_to_p2: true,
             spotted: false,
             spotted_count,
@@ -104,6 +106,14 @@ impl GameEngine {
             }
         } else {
             self.player_vel = input.normalize().scale(1.5);
+        }
+
+        // MODIFIKASI VEKTOR: Medan Magnet di (112, 104) menarik pemain dalam radius 56 px
+        let to_magnet = self.magnet_pos.sub(self.player_pos);
+        let dist = to_magnet.norm();
+        if dist > 4.0 && dist < 56.0 {
+            let pull = to_magnet.normalize().scale(0.75);
+            self.player_vel = self.player_vel.add(pull);
         }
 
         let mut next = self.player_pos.add(self.player_vel);
@@ -185,6 +195,11 @@ impl GameEngine {
                 self.draw_rect(tx as i32 * 16, ty as i32 * 16, 16, 16, c);
             }
         }
+
+        // Zona jangkauan medan magnet (ungu muda) & inti magnet (ungu tua)
+        let (mx, my) = (self.magnet_pos.x as i32, self.magnet_pos.y as i32);
+        self.draw_rect(mx - 36, my - 36, 88, 88, [195, 165, 245, 255]);
+        self.draw_rect(mx + 2, my + 2, 12, 12, [130, 50, 210, 255]);
 
         // Visualisasi titik-titik kerucut pandang (FOV) Trainer berbasis dot product
         for y in (16..144).step_by(8) {
