@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS player_vectors (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    item_id INTEGER NOT NULL,
+    label TEXT NOT NULL,
+    x REAL NOT NULL,
+    y REAL NOT NULL,
+    UNIQUE (user_id, item_id)
+);
+
+ALTER TABLE player_saves ADD COLUMN hacked_orbs INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE player_saves ADD COLUMN basis_first INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE player_saves ADD COLUMN basis_second INTEGER NOT NULL DEFAULT 1;
